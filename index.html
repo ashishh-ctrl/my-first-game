@@ -16,6 +16,8 @@ canvas {
   background: #1e293b;
   border: 3px solid #00e5ff;
   max-width: 95%;
+}canvas {
+  touch-action: none;
 }
 </style>
 </head>
@@ -44,7 +46,29 @@ document.addEventListener("keydown", e => {
 document.addEventListener("keyup", e => {
   keys[e.key] = false;
 });
+// Mobile Touch Controls
+function moveBasket(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scale = canvas.width / rect.width;
+  const touchX = (e.clientX - rect.left) * scale;
 
+  basket.x = Math.max(
+    0,
+    Math.min(canvas.width - basket.w, touchX - basket.w / 2)
+  );
+}
+
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  moveBasket(e);
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch" || e.buttons === 1) {
+    e.preventDefault();
+    moveBasket(e);
+  }
+});
 function restart() {
   score = 0;
   lives = 3;
