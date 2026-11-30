@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Catch The Ball</title>
+<style>
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+h1 { color: #00e5ff; }
+canvas {
+  background: #1e293b;
+  border: 3px solid #00e5ff;
+  max-width: 95%;
+}
+</style>
+</head>
+<body>
+
+<h1>🎮 CATCH THE BALL</h1>
+<p>Score: <span id="score">0</span>
+ | Lives: <span id="lives">3</span></p>
+
+<canvas id="game" width="500" height="400"></canvas>
+<p>Move: ← Left | Right →</p>
+<button onclick="restart()">Restart Game</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let basket = {x:210, y:360, w:80, h:15};
+let ball = {x:250, y:20, r:12, speed:3};
+let score = 0, lives = 3, running = true;
+let keys = {};
+
+document.addEventListener("keydown", e => {
+  keys[e.key] = true;
+});
+document.addEventListener("keyup", e => {
+  keys[e.key] = false;
+});
+
+function restart() {
+  score = 0;
+  lives = 3;
+  basket.x = 210;
+  ball.x = 250;
+  ball.y = 20;
+  ball.speed = 3;
+  running = true;
+  update();
+}
+
+function update() {
+  if (!running) return;
+
+  ctx.clearRect(0,0,500,400);
+
+  if (keys["ArrowLeft"]) basket.x -= 6;
+  if (keys["ArrowRight"]) basket.x += 6;
+
+  basket.x = Math.max(0, Math.min(420,basket.x));
+
+  ball.y += ball.speed;
+
+  // Basket
+  ctx.fillStyle = "#00e5ff";
+  ctx.fillRect(basket.x,basket.y,basket.w,basket.h);
+
+  // Ball
+  ctx.beginPath();
+  ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+  ctx.fillStyle = "#ffcc00";
+  ctx.fill();
+
+  // Catch
+  if (ball.y + ball.r >= basket.y &&
+      ball.x >= basket.x &&
+      ball.x <= basket.x + basket.w) {
+    score++;
+    ball.y = 0;
+    ball.x = Math.random()*476+12;
+    ball.speed += 0.2;
+  }
+
+  // Miss
+  if (ball.y > 400) {
+    lives--;
+    ball.y = 0;
+    ball.x = Math.random()*476+12;
+  }
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("lives").textContent = lives;
+
+  if (lives <= 0) {
+    running = false;
+    ctx.fillStyle = "white";
+    ctx.font = "32px Arial";
+    ctx.fillText("GAME OVER!",150,190);
+    ctx.font = "18px Arial";
+    ctx.fillText("Click Restart to Play Again",135,225);
+    return;
+  }
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+</body>
+</html>
